@@ -1,0 +1,21 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Allows any signed-in user to create (register) a document in the users collection
+    match /users/{userId} {
+      allow create: if request.auth != null;
+      // Allow users to read their own profile and update it
+      allow read, update: if request.auth.uid == userId;
+      // Allow any authenticated user to read other profiles for recommendations
+      allow read: if request.auth != null;
+    }
+    
+    // Allow authenticated users to create and read connection requests
+    match /connectionRequests/{requestId} {
+      allow create: if request.auth != null;
+      allow read: if request.auth != null;
+      allow update: if request.auth != null;
+      allow delete: if request.auth != null;
+    }
+  }
+}
